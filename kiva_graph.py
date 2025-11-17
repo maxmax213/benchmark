@@ -13,6 +13,7 @@ except ImportError:
     from graph import BasicGraph, WEIGHT_MAX
 
 
+
 class KivaGraph(BasicGraph):
     """Граф для сценария скла KIVA (.map формат)."""
     
@@ -80,7 +81,7 @@ class KivaGraph(BasicGraph):
                             self.types[node_id] = "Travel"
                             self.weights[node_id][4] = 1.0  # ОЖИДАНИЕ
                 
-                # Перемешиваем домашние местоположения (как в C++ коде)
+                # Перемешиваем домашние местоположения
                 random.shuffle(self.agent_home_locations)
                 
                 # Вычисляем веса рёбер для 4 направлений

@@ -4,8 +4,16 @@
 """
 
 from typing import List, Tuple, Optional
-from .graph import State, Path, BasicGraph
-from .mapf_solver import MAPFSolver
+
+try:
+    from .graph import State, Path, BasicGraph
+except ImportError:
+    from graph import State, Path, BasicGraph
+
+try:
+    from .mapf_solver import MAPFSolver
+except ImportError:
+    from mapf_solver import MAPFSolver
 
 
 class BasicSystem:
@@ -22,43 +30,66 @@ class BasicSystem:
         self.graph = graph
         self.solver = solver
         
-        # Параметры для MAPF алгоритмов
-        self.hold_endpoints: bool = False
-        self.use_dummy_paths: bool = False
-        self.time_limit: int = 60  # Лимит времени на решение (секунды)
-        self.travel_time_window: int = 0
-        self.screen: int = 1  # Уровень вывода (0: нет, 1: результаты, 2: все)
-        self.log: bool = False
-        self.num_of_drives: int = 0  # Количество агентов
-        self.seed: int = 0
-        self.simulation_window: int = 5  # Период перепланирования
-        self.planning_window: int = 10  # Окно планирования
-        self.simulation_time: int = 5000  # Общее время симуляции
-        
-        # Параметры модели движения
+        # ► Управление желаемым поведением назначения и удерживания целей
+        self.hold_endpoints: bool = False # Если True — агент должен оставаться на цели после достижения
+
+        self.use_dummy_paths: bool = False # Если True — позволяет solver возвращать "фиктивные" пути (агент стоит на месте),
+        # если реальное решение построить не удалось.
+
+        self.time_limit: int = 60 # Лимит времени для одного вызова solver.run()
+
+        # Параметры логирования/отладки
+        self.screen: int = 1  # 0 — ничего; 1 — важное; 2 — полный лог
+        self.log: bool = False  # Флаг записи отладочного лога (не используется)
+
+        # Параметры системы
+        self.num_of_drives: int = 0  # Количество агентов в симуляции
+        self.seed: int = 0  # Сид для генерации случайных задач
+
+        self.simulation_window: int = 5 # Количество шагов симуляции между вызовами solver.
+
+
+        self.simulation_time: int = 5000
+        # Общее время симуляции в тактах.
+
+        # ► Параметры модели движения
         self.consider_rotation: bool = False
+        # True → учитывается ориентация робота и повороты
+        # False → движение в 4 направления без ориентации
+
         self.k_robust: int = 0
-        
-        # Данные для MAPF задачи
+        # Параметр "k-robust safety" (не используется в текущей реализации)
+
+        # ► Текущее состояние агентов
         self.starts: List[State] = []
-        self.goal_locations: List[List[Tuple[int, int]]] = []  # [(location, release_time), ...]
-        self.timestep: int = 0
-        
-        # Записи движений агентов
-        self.paths: List[Path] = []  # Пути для каждого агента
-        self.finished_tasks: List[List[Tuple[int, int]]] = []  # [(location, finish_time), ...]
-        
-        # Статистика
-        self.num_of_tasks: int = 0  # Количество завершенных задач
-        self.outfile: str = ""  # Файл для сохранения результатов
-        
-        # Служебные переменные
-        self.new_agents: List[int] = []  # Агенты для перепланирования
+        # Текущие стартовые состояния (обновляются каждый цикл)
+
+        self.goal_locations: List[List[Tuple[int, int]]] = [] # Очереди целей для каждого агента [(node, release_time), ...]
+
+        self.timestep: int = 0 # Глобальный временной шаг симуляции
+
+        #Пути и завершённые задачи
+        self.paths: List[Path] = [] # Все пути каждого агента (история по времени)
+
+        self.finished_tasks: List[List[Tuple[int, int]]] = [] # Список завершённых задач для каждого агента: (location, finish_time)
+
+        # ► Статистика
+        self.num_of_tasks: int = 0 # Общее количество выполненных задач (важная метрика для Lifelong MAPF)
+
+        self.outfile: str = ""  # Папка для сохранения результатов симуляции
+
+        # Служебная папка
+        self.new_agents: List[int] = []# Список агентов, которым были назначены новые задачи на текущем шаге
     
+
+
+
+
     def initialize(self):
         """Инициализирует систему: стартовые позиции и начальные задачи."""
         self.initialize_solvers()
         
+
         self.starts = [State(-1, 0, -1) for _ in range(self.num_of_drives)]
         self.goal_locations = [[] for _ in range(self.num_of_drives)]
         self.paths = [[] for _ in range(self.num_of_drives)]

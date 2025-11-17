@@ -3,11 +3,26 @@
 """
 
 import random
-from typing import List, Tuple
-from .basic_system import BasicSystem
-from .kiva_graph import KivaGraph
-from .mapf_solver import MAPFSolver
-from .graph import State
+
+try:
+    from .basic_system import BasicSystem
+except ImportError:
+    from basic_system import BasicSystem
+
+try:
+    from .kiva_graph import KivaGraph
+except ImportError:
+    from kiva_graph import KivaGraph
+
+try:
+    from .mapf_solver import MAPFSolver
+except ImportError:
+    from mapf_solver import MAPFSolver
+
+try:
+    from .graph import State
+except ImportError:
+    from graph import State
 
 
 class KivaSystem(BasicSystem):

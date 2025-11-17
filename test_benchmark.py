@@ -5,6 +5,8 @@
 import os
 import sys
 
+
+
 # Добавляем текущую директорию в путь для импорта
 current_dir = os.path.dirname(os.path.abspath(__file__))
 if current_dir not in sys.path:

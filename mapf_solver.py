@@ -3,8 +3,11 @@
 """
 
 from typing import List, Tuple
-from .graph import State, Path
 
+try:
+    from .graph import State, Path
+except ImportError:
+    from graph import State, Path
 
 class MAPFSolver:
     """Базовый класс для MAPF решателей."""

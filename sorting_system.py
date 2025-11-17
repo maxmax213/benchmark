@@ -3,11 +3,26 @@
 """
 
 import random
-from typing import List, Tuple
-from .basic_system import BasicSystem
-from .sorting_graph import SortingGraph
-from .mapf_solver import MAPFSolver
-from .graph import State
+
+try:
+    from .basic_system import BasicSystem
+except ImportError:
+    from basic_system import BasicSystem
+
+try:
+    from .sorting_graph import SortingGraph
+except ImportError:
+    from sorting_graph import SortingGraph
+
+try:
+    from .mapf_solver import MAPFSolver
+except ImportError:
+    from mapf_solver import MAPFSolver
+
+try:
+    from .graph import State
+except ImportError:
+    from graph import State
 
 
 class SortingSystem(BasicSystem):
